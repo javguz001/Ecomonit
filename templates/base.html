@@ -56,6 +56,13 @@
                             Historical Data
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'sensors_page' %}active{% endif %}" 
+                           href="{{ url_for('sensors_page') }}">
+                            <i data-feather="cpu" class="me-1"></i>
+                            Arduino Sensors
+                        </a>
+                    </li>
                 </ul>
                 
                 <div class="navbar-text">

@@ -156,6 +156,11 @@ def historical_page():
     sensors = Sensor.query.filter_by(is_active=True).all()
     return render_template('historical.html', sensors=sensors)
 
+@app.route('/sensors')
+def sensors_page():
+    """Arduino sensors status page"""
+    return render_template('sensors.html')
+
 @app.route('/api/alerts/<int:alert_id>/resolve', methods=['POST'])
 def resolve_alert(alert_id):
     """Resolve an alert"""
@@ -166,6 +171,134 @@ def resolve_alert(alert_id):
     db.session.commit()
     
     return jsonify({'message': 'Alert resolved successfully'})
+
+@app.route('/api/sensors/register', methods=['POST'])
+def register_sensor():
+    """Register a new Arduino sensor device"""
+    try:
+        data = request.get_json()
+        
+        # Validate required fields
+        required_fields = ['device_id', 'name', 'sensor_type', 'location']
+        if not all(field in data for field in required_fields):
+            return jsonify({'error': 'Missing required fields: device_id, name, sensor_type, location'}), 400
+        
+        # Check if sensor already exists
+        existing_sensor = Sensor.query.filter_by(device_id=data['device_id']).first()
+        if existing_sensor:
+            # Update existing sensor
+            existing_sensor.name = data['name']
+            existing_sensor.sensor_type = data['sensor_type']
+            existing_sensor.location = data['location']
+            existing_sensor.is_active = True
+            
+            db.session.commit()
+            
+            return jsonify({
+                'message': 'Sensor updated successfully',
+                'sensor_id': existing_sensor.id,
+                'device_id': existing_sensor.device_id
+            }), 200
+        
+        # Create new sensor
+        sensor = Sensor(
+            name=data['name'],
+            sensor_type=data['sensor_type'],
+            location=data['location'],
+            device_id=data['device_id'],
+            is_active=True,
+            created_at=datetime.utcnow()
+        )
+        
+        db.session.add(sensor)
+        db.session.commit()
+        
+        # Create default thresholds for the new sensor
+        create_sensor_thresholds(sensor)
+        
+        logging.info(f"New sensor registered: {sensor.device_id} ({sensor.name})")
+        
+        return jsonify({
+            'message': 'Sensor registered successfully',
+            'sensor_id': sensor.id,
+            'device_id': sensor.device_id
+        }), 201
+        
+    except Exception as e:
+        logging.error(f"Error registering sensor: {str(e)}")
+        return jsonify({'error': 'Internal server error'}), 500
+
+@app.route('/api/sensors/status', methods=['GET'])
+def sensor_status():
+    """Get status of all registered sensors"""
+    sensors = Sensor.query.all()
+    
+    sensor_status_list = []
+    for sensor in sensors:
+        # Get latest reading
+        latest_reading = SensorReading.query.filter_by(sensor_id=sensor.id)\
+                                          .order_by(SensorReading.timestamp.desc())\
+                                          .first()
+        
+        status_info = {
+            'id': sensor.id,
+            'device_id': sensor.device_id,
+            'name': sensor.name,
+            'type': sensor.sensor_type,
+            'location': sensor.location,
+            'is_active': sensor.is_active,
+            'created_at': sensor.created_at.isoformat(),
+            'last_reading': None,
+            'status': 'offline'
+        }
+        
+        if latest_reading:
+            # Consider sensor online if reading is less than 5 minutes old
+            time_since_reading = datetime.utcnow() - latest_reading.timestamp
+            if time_since_reading.total_seconds() < 300:  # 5 minutes
+                status_info['status'] = 'online'
+                status_info['last_reading'] = {
+                    'value': latest_reading.value,
+                    'unit': latest_reading.unit,
+                    'timestamp': latest_reading.timestamp.isoformat(),
+                    'quality': latest_reading.quality
+                }
+            else:
+                status_info['status'] = 'stale'
+                status_info['last_reading'] = {
+                    'value': latest_reading.value,
+                    'unit': latest_reading.unit,
+                    'timestamp': latest_reading.timestamp.isoformat(),
+                    'quality': latest_reading.quality
+                }
+        
+        sensor_status_list.append(status_info)
+    
+    return jsonify(sensor_status_list)
+
+def create_sensor_thresholds(sensor):
+    """Create default thresholds for a new sensor"""
+    threshold_configs = {
+        'temperature': {'min_value': 18.0, 'max_value': 26.0},
+        'humidity': {'min_value': 30.0, 'max_value': 70.0},
+        'air_quality': {'min_value': 0.0, 'max_value': 100.0},
+        'light': {'min_value': 100.0, 'max_value': 800.0},
+        'pressure': {'min_value': 1000.0, 'max_value': 1020.0}
+    }
+    
+    if sensor.sensor_type in threshold_configs:
+        config = threshold_configs[sensor.sensor_type]
+        threshold = SensorThreshold(
+            sensor_id=sensor.id,
+            min_value=config['min_value'],
+            max_value=config['max_value'],
+            is_active=True,
+            created_at=datetime.utcnow()
+        )
+        
+        db.session.add(threshold)
+        db.session.commit()
+        logging.info(f"Created thresholds for sensor: {sensor.device_id}")
 
 def get_sensor_color(sensor_id, alpha=1.0):
     """Get a consistent color for a sensor based on its ID"""
