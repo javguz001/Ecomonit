@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Environmental Monitoring System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h2">
+                <i data-feather="activity" class="me-2"></i>
+                Environmental Dashboard
+            </h1>
+            <div class="d-flex align-items-center">
+                <div class="me-3">
+                    <small class="text-muted">Last Updated:</small>
+                    <span id="last-updated" class="badge bg-secondary">Loading...</span>
+                </div>
+                <button class="btn btn-outline-primary btn-sm" onclick="refreshData()">
+                    <i data-feather="refresh-cw" class="me-1"></i>
+                    Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Status Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title text-muted">Active Sensors</h6>
+                        <h3 class="mb-0" id="active-sensors-count">{{ sensors|length }}</h3>
+                    </div>
+                    <div class="text-primary">
+                        <i data-feather="thermometer" size="32"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title text-muted">Active Alerts</h6>
+                        <h3 class="mb-0 text-danger" id="active-alerts-count">{{ active_alerts|length }}</h3>
+                    </div>
+                    <div class="text-danger">
+                        <i data-feather="alert-triangle" size="32"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title text-muted">Avg Temperature</h6>
+                        <h3 class="mb-0" id="avg-temperature">--°C</h3>
+                    </div>
+                    <div class="text-success">
+                        <i data-feather="thermometer" size="32"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title text-muted">Avg Humidity</h6>
+                        <h3 class="mb-0" id="avg-humidity">--%</h3>
+                    </div>
+                    <div class="text-info">
+                        <i data-feather="droplet" size="32"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="thermometer" class="me-2"></i>
+                    Temperature Trends (24h)
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="temperatureChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="droplet" class="me-2"></i>
+                    Humidity Trends (24h)
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="humidityChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="wind" class="me-2"></i>
+                    Air Quality Trends (24h)
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="airQualityChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Latest Readings and Alerts -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="list" class="me-2"></i>
+                    Latest Sensor Readings
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Sensor</th>
+                                <th>Value</th>
+                                <th>Quality</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="latest-readings">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="alert-triangle" class="me-2"></i>
+                    Recent Alerts
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="recent-alerts">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

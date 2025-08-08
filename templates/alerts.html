@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block title %}Alerts - Environmental Monitoring System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h2">
+                <i data-feather="alert-triangle" class="me-2"></i>
+                Alert Management
+            </h1>
+            <div>
+                <button class="btn btn-outline-primary btn-sm" onclick="refreshAlerts()">
+                    <i data-feather="refresh-cw" class="me-1"></i>
+                    Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert Statistics -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h3 class="text-danger mb-1" id="critical-alerts">0</h3>
+                <small class="text-muted">Critical Alerts</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h3 class="text-warning mb-1" id="high-alerts">0</h3>
+                <small class="text-muted">High Priority</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h3 class="text-info mb-1" id="medium-alerts">0</h3>
+                <small class="text-muted">Medium Priority</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h3 class="text-success mb-1" id="resolved-alerts">0</h3>
+                <small class="text-muted">Resolved Today</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Alerts -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="alert-circle" class="me-2"></i>
+                    Active Alerts
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="active-alerts-container">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- All Alerts History -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i data-feather="clock" class="me-2"></i>
+                        Alert History
+                    </h5>
+                    <div class="d-flex gap-2">
+                        <select class="form-select form-select-sm" id="severity-filter">
+                            <option value="">All Severities</option>
+                            <option value="critical">Critical</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                        <select class="form-select form-select-sm" id="status-filter">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="resolved">Resolved</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Severity</th>
+                                <th>Sensor</th>
+                                <th>Type</th>
+                                <th>Message</th>
+                                <th>Value</th>
+                                <th>Created</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alerts-table">
+                            {% for alert in alerts %}
+                            <tr data-severity="{{ alert.severity }}" data-status="{{ 'resolved' if alert.is_resolved else 'active' }}">
+                                <td>
+                                    <span class="badge {{ 'bg-danger' if alert.severity in ['critical', 'high'] else 'bg-warning' if alert.severity == 'medium' else 'bg-info' }}">
+                                        {{ alert.severity.title() }}
+                                    </span>
+                                </td>
+                                <td>{{ alert.sensor.name }}</td>
+                                <td>{{ alert.alert_type.replace('_', ' ').title() }}</td>
+                                <td>{{ alert.message }}</td>
+                                <td>
+                                    {% if alert.value %}
+                                    {{ alert.value }}
+                                    {% if alert.threshold %}
+                                    <small class="text-muted">(threshold: {{ alert.threshold }})</small>
+                                    {% endif %}
+                                    {% else %}
+                                    --
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small>{{ alert.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                                </td>
+                                <td>
+                                    {% if alert.is_resolved %}
+                                    <span class="badge bg-success">Resolved</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Active</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if not alert.is_resolved %}
+                                    <button class="btn btn-sm btn-outline-success" onclick="resolveAlert({{ alert.id }})">
+                                        <i data-feather="check" class="me-1"></i>
+                                        Resolve
+                                    </button>
+                                    {% else %}
+                                    <small class="text-muted">
+                                        Resolved {{ alert.resolved_at.strftime('%m/%d %H:%M') if alert.resolved_at }}
+                                    </small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Resolve Alert Modal -->
+<div class="modal fade" id="resolveModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Resolve Alert</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to resolve this alert?</p>
+                <p class="text-muted">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="confirm-resolve">Resolve Alert</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let alertToResolve = null;
+
+function refreshAlerts() {
+    location.reload();
+}
+
+function resolveAlert(alertId) {
+    alertToResolve = alertId;
+    const modal = new bootstrap.Modal(document.getElementById('resolveModal'));
+    modal.show();
+}
+
+document.getElementById('confirm-resolve').addEventListener('click', async function() {
+    if (alertToResolve) {
+        try {
+            const response = await fetch(`/api/alerts/${alertToResolve}/resolve`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
+            
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert('Failed to resolve alert');
+            }
+        } catch (error) {
+            console.error('Error resolving alert:', error);
+            alert('Error resolving alert');
+        }
+    }
+    
+    const modal = bootstrap.Modal.getInstance(document.getElementById('resolveModal'));
+    modal.hide();
+});
+
+// Filter functionality
+document.getElementById('severity-filter').addEventListener('change', filterAlerts);
+document.getElementById('status-filter').addEventListener('change', filterAlerts);
+
+function filterAlerts() {
+    const severityFilter = document.getElementById('severity-filter').value;
+    const statusFilter = document.getElementById('status-filter').value;
+    const rows = document.querySelectorAll('#alerts-table tr[data-severity]');
+    
+    rows.forEach(row => {
+        const severity = row.getAttribute('data-severity');
+        const status = row.getAttribute('data-status');
+        
+        const severityMatch = !severityFilter || severity === severityFilter;
+        const statusMatch = !statusFilter || status === statusFilter;
+        
+        if (severityMatch && statusMatch) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+// Update alert statistics
+function updateAlertStats() {
+    const rows = document.querySelectorAll('#alerts-table tr[data-severity]');
+    let criticalCount = 0;
+    let highCount = 0;
+    let mediumCount = 0;
+    let resolvedToday = 0;
+    
+    const today = new Date().toDateString();
+    
+    rows.forEach(row => {
+        const severity = row.getAttribute('data-severity');
+        const status = row.getAttribute('data-status');
+        
+        if (status === 'active') {
+            if (severity === 'critical') criticalCount++;
+            else if (severity === 'high') highCount++;
+            else if (severity === 'medium') mediumCount++;
+        } else if (status === 'resolved') {
+            // Check if resolved today (simplified check)
+            const resolvedCell = row.cells[6];
+            if (resolvedCell && resolvedCell.textContent.includes(today.slice(4))) {
+                resolvedToday++;
+            }
+        }
+    });
+    
+    document.getElementById('critical-alerts').textContent = criticalCount;
+    document.getElementById('high-alerts').textContent = highCount;
+    document.getElementById('medium-alerts').textContent = mediumCount;
+    document.getElementById('resolved-alerts').textContent = resolvedToday;
+}
+
+// Load active alerts
+async function loadActiveAlerts() {
+    try {
+        const response = await fetch('/api/alerts');
+        const alerts = await response.json();
+        
+        const container = document.getElementById('active-alerts-container');
+        
+        if (alerts.length === 0) {
+            container.innerHTML = '<div class="text-center text-muted py-3"><i data-feather="check-circle" class="me-2"></i>No active alerts</div>';
+        } else {
+            container.innerHTML = alerts.map(alert => `
+                <div class="alert alert-${alert.severity === 'critical' || alert.severity === 'high' ? 'danger' : alert.severity === 'medium' ? 'warning' : 'info'} d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>${alert.sensor_name}</strong> - ${alert.message}
+                        <br>
+                        <small class="text-muted">${formatTimestamp(alert.created_at)}</small>
+                    </div>
+                    <button class="btn btn-outline-success btn-sm" onclick="resolveAlert(${alert.id})">
+                        <i data-feather="check"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        feather.replace();
+    } catch (error) {
+        console.error('Error loading active alerts:', error);
+    }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    updateAlertStats();
+    loadActiveAlerts();
+});
+</script>
+{% endblock %}

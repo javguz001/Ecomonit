@@ -1,0 +1,259 @@
+/* Custom styles for Environmental Monitoring System */
+
+/* Base styles */
+body {
+    background-color: var(--bs-dark);
+    color: var(--bs-light);
+}
+
+/* Navigation enhancements */
+.navbar-brand {
+    font-weight: 600;
+    font-size: 1.25rem;
+}
+
+/* Card enhancements */
+.card {
+    border: 1px solid var(--bs-border-color);
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.3);
+    transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.4);
+}
+
+/* Status indicators */
+.status-good {
+    color: var(--bs-success);
+}
+
+.status-warning {
+    color: var(--bs-warning);
+}
+
+.status-critical {
+    color: var(--bs-danger);
+}
+
+/* Chart containers */
+.chart-container {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
+/* Table enhancements */
+.table-hover tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Alert styling */
+.alert {
+    border-left: 4px solid var(--bs-primary);
+}
+
+.alert-danger {
+    border-left-color: var(--bs-danger);
+}
+
+.alert-warning {
+    border-left-color: var(--bs-warning);
+}
+
+.alert-info {
+    border-left-color: var(--bs-info);
+}
+
+.alert-success {
+    border-left-color: var(--bs-success);
+}
+
+/* Loading states */
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid var(--bs-primary);
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .card-body {
+        padding: 1rem 0.75rem;
+    }
+    
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+}
+
+/* Custom badge colors for quality */
+.badge.bg-quality-good {
+    background-color: var(--bs-success) !important;
+}
+
+.badge.bg-quality-warning {
+    background-color: var(--bs-warning) !important;
+}
+
+.badge.bg-quality-critical {
+    background-color: var(--bs-danger) !important;
+}
+
+/* Sensor type icons */
+.sensor-temperature::before {
+    content: "🌡️";
+    margin-right: 0.5rem;
+}
+
+.sensor-humidity::before {
+    content: "💧";
+    margin-right: 0.5rem;
+}
+
+.sensor-air_quality::before {
+    content: "🌬️";
+    margin-right: 0.5rem;
+}
+
+/* Chart legend customization */
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 1rem;
+}
+
+.chart-legend-item {
+    display: flex;
+    align-items: center;
+    margin: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+.chart-legend-color {
+    width: 16px;
+    height: 16px;
+    margin-right: 0.5rem;
+    border-radius: 2px;
+}
+
+/* Filter panel */
+.filter-panel {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 0.375rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* Data quality indicators */
+.quality-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+}
+
+.quality-good {
+    background-color: var(--bs-success);
+}
+
+.quality-warning {
+    background-color: var(--bs-warning);
+}
+
+.quality-critical {
+    background-color: var(--bs-danger);
+}
+
+/* Utility classes for environmental data */
+.env-reading {
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.env-unit {
+    font-size: 0.875rem;
+    color: var(--bs-secondary);
+    margin-left: 0.25rem;
+}
+
+.env-timestamp {
+    font-size: 0.75rem;
+    color: var(--bs-muted);
+}
+
+/* Dashboard grid improvements */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+/* Real-time indicator */
+.real-time-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: var(--bs-success);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+/* Footer styling */
+footer {
+    margin-top: auto;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+/* Scrollbar styling for webkit browsers */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bs-dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--bs-secondary);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--bs-light);
+}
