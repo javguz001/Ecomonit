@@ -1,0 +1,105 @@
+sketch.ino: In function 'void connectToWiFi()':
+sketch.ino:94:25: error: 'class WiFiClass' has no member named 'localIPv6'; did you mean 'localIP'?
+   94 |     Serial.println(WiFi.localIPv6());
+      |                         ^~~~~~~~~
+      |                         localIP
+sketch.ino: In function 'void sendSensorReading(String, float, String)':
+sketch.ino:174:45: error: no match for 'operator+' (operand types are 'StringSumHelper' and 'void')
+  174 |   doc["device_id"] = String(deviceID) + "_" + sensorType.toUpperCase();
+      |                      ~~~~~~~~~~~~~~~~~~~~~~ ^ ~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                       |                             |
+      |                                       StringSumHelper               void
+In file included from /esp32/hardware/esp32/3.1.1/cores/esp32/Arduino.h:192,
+                 from sketch.ino.cpp:1:
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:415:25: note: candidate: 'StringSumHelper& operator+(const StringSumHelper&, const __FlashStringHelper*)'
+  415 | inline StringSumHelper &operator+(const StringSumHelper &lhs, const __FlashStringHelper *rhs) {
+      |                         ^~~~~~~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:415:90: note:   no known conversion for argument 2 from 'void' to 'const __FlashStringHelper*'
+  415 | inline StringSumHelper &operator+(const StringSumHelper &lhs, const __FlashStringHelper *rhs) {
+      |                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:202:27: note: candidate: 'StringSumHelper& operator+(const StringSumHelper&, long long unsigned int)'
+  202 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, unsigned long long num);
+      |                           ^~~~~~~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:202:84: note:   no known conversion for argument 2 from 'void' to 'long long unsigned int'
+  202 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, unsigned long long num);
+      |                                                                 ~~~~~~~~~~~~~~~~~~~^~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:201:27: note: candidate: 'StringSumHelper& operator+(const StringSumHelper&, long long int)'
+  201 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, long long num);
+      |                           ^~~~~~~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:201:75: note:   no known conversion for argument 2 from 'void' to 'long long int'
+  201 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, long long num);
+      |                                                                 ~~~~~~~~~~^~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:200:27: note: candidate: 'StringSumHelper& operator+(const StringSumHelper&, double)'
+  200 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, double num);
+      |                           ^~~~~~~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:200:72: note:   no known conversion for argument 2 from 'void' to 'double'
+  200 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, double num);
+      |                                                                 ~~~~~~~^~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:199:27: note: candidate: 'StringSumHelper& operator+(const StringSumHelper&, float)'
+  199 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, float num);
+      |                           ^~~~~~~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:199:71: note:   no known conversion for argument 2 from 'void' to 'float'
+  199 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, float num);
+      |                                                                 ~~~~~~^~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:198:27: note: candidate: 'StringSumHelper& operator+(const StringSumHelper&, long unsigned int)'
+  198 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, unsigned long num);
+      |                           ^~~~~~~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:198:79: note:   no known conversion for argument 2 from 'void' to 'long unsigned int'
+  198 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, unsigned long num);
+      |                                                                 ~~~~~~~~~~~~~~^~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:197:27: note: candidate: 'StringSumHelper& operator+(const StringSumHelper&, long int)'
+  197 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, long num);
+      |                           ^~~~~~~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:197:70: note:   no known conversion for argument 2 from 'void' to 'long int'
+  197 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, long num);
+      |                                                                 ~~~~~^~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:196:27: note: candidate: 'StringSumHelper& operator+(const StringSumHelper&, unsigned int)'
+  196 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, unsigned int num);
+      |                           ^~~~~~~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:196:78: note:   no known conversion for argument 2 from 'void' to 'unsigned int'
+  196 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, unsigned int num);
+      |                                                                 ~~~~~~~~~~~~~^~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:195:27: note: candidate: 'StringSumHelper& operator+(const StringSumHelper&, int)'
+  195 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, int num);
+      |                           ^~~~~~~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:195:69: note:   no known conversion for argument 2 from 'void' to 'int'
+  195 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, int num);
+      |                                                                 ~~~~^~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:194:27: note: candidate: 'StringSumHelper& operator+(const StringSumHelper&, unsigned char)'
+  194 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, unsigned char num);
+      |                           ^~~~~~~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:194:79: note:   no known conversion for argument 2 from 'void' to 'unsigned char'
+  194 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, unsigned char num);
+      |                                                                 ~~~~~~~~~~~~~~^~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:193:27: note: candidate: 'StringSumHelper& operator+(const StringSumHelper&, char)'
+  193 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, char c);
+      |                           ^~~~~~~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:193:70: note:   no known conversion for argument 2 from 'void' to 'char'
+  193 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, char c);
+      |                                                                 ~~~~~^
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:192:27: note: candidate: 'StringSumHelper& operator+(const StringSumHelper&, const char*)'
+  192 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, const char *cstr);
+      |                           ^~~~~~~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:192:77: note:   no known conversion for argument 2 from 'void' to 'const char*'
+  192 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, const char *cstr);
+      |                                                                 ~~~~~~~~~~~~^~~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:191:27: note: candidate: 'StringSumHelper& operator+(const StringSumHelper&, const String&)'
+  191 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, const String &rhs);
+      |                           ^~~~~~~~
+/esp32/hardware/esp32/3.1.1/cores/esp32/WString.h:191:79: note:   no known conversion for argument 2 from 'void' to 'const String&'
+  191 |   friend StringSumHelper &operator+(const StringSumHelper &lhs, const String &rhs);
+      |                                                                 ~~~~~~~~~~~~~~^~~
+sketch.ino: In function 'void onWiFiEvent(arduino_event_id_t)':
+sketch.ino:215:10: error: 'WIFI_EVENT_STA_GOT_IP' was not declared in this scope; did you mean 'IP_EVENT_STA_GOT_IP'?
+  215 |     case WIFI_EVENT_STA_GOT_IP:
+      |          ^~~~~~~~~~~~~~~~~~~~~
+      |          IP_EVENT_STA_GOT_IP
+sketch.ino:220:10: error: 'WIFI_EVENT_STA_GOT_IP6' was not declared in this scope; did you mean 'IP_EVENT_STA_GOT_IP'?
+  220 |     case WIFI_EVENT_STA_GOT_IP6:
+      |          ^~~~~~~~~~~~~~~~~~~~~~
+      |          IP_EVENT_STA_GOT_IP
+sketch.ino:222:27: error: 'class WiFiClass' has no member named 'localIPv6'; did you mean 'localIP'?
+  222 |       Serial.println(WiFi.localIPv6());
+      |                           ^~~~~~~~~
+      |                           localIP
+Error during build: exit status 1
