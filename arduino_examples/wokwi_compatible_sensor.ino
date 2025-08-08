@@ -13,7 +13,7 @@ const char* ssid = "Wokwi-GUEST";  // Default Wokwi WiFi
 const char* password = "";         // No password for Wokwi-GUEST
 
 // Server configuration - Update with your Replit app URL
-const char* serverURL = "https://your-replit-app.replit.app";
+const char* serverURL = "https://d5b88f0c-f3dc-44ae-b844-0e00c8d6dd02-00-1ujr18hhspdxt.picard.replit.dev";
 const char* apiEndpoint = "/api/readings";
 
 // Sensor configuration
@@ -45,6 +45,7 @@ void setup() {
   
   // Initialize sensors
   dht.begin();
+  delay(2000); // Give DHT sensor time to initialize
   
   // Connect to WiFi
   connectToWiFi();
@@ -125,6 +126,7 @@ void registerDevice() {
 
 void registerSensor(String sensorType, String sensorName) {
   HTTPClient http;
+  http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS); // Handle redirects
   http.begin(String(serverURL) + "/api/sensors/register");
   http.addHeader("Content-Type", "application/json");
   
@@ -140,7 +142,11 @@ void registerSensor(String sensorType, String sensorName) {
   
   int httpResponseCode = http.POST(jsonString);
   
-  Serial.printf("Registered %s sensor: HTTP %d\n", sensorType.c_str(), httpResponseCode);
+  if (httpResponseCode >= 200 && httpResponseCode < 300) {
+    Serial.printf("✓ Registered %s sensor successfully (HTTP %d)\n", sensorType.c_str(), httpResponseCode);
+  } else {
+    Serial.printf("✗ Failed to register %s sensor: HTTP %d\n", sensorType.c_str(), httpResponseCode);
+  }
   
   http.end();
 }
@@ -158,10 +164,8 @@ void readAndSendSensorData() {
   
   // Check if DHT readings are valid
   if (isnan(temperature) || isnan(humidity)) {
-    Serial.println("Failed to read from DHT sensor!");
-    // Use simulated values for testing
-    temperature = 22.5 + random(-50, 50) / 10.0;  // 20-25°C range
-    humidity = 45.0 + random(-100, 100) / 10.0;   // 35-55% range
+    Serial.println("DHT sensor read failed - checking sensor connection...");
+    return; // Skip this cycle if sensor fails
   }
   
   // Send temperature reading
@@ -187,6 +191,7 @@ void sendSensorReading(String sensorType, float value, String unit) {
   if (!isConnected) return;
   
   HTTPClient http;
+  http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS); // Handle redirects
   http.begin(String(serverURL) + apiEndpoint);
   http.addHeader("Content-Type", "application/json");
   
@@ -207,8 +212,8 @@ void sendSensorReading(String sensorType, float value, String unit) {
   
   int httpResponseCode = http.POST(jsonString);
   
-  if (httpResponseCode == 201) {
-    Serial.printf("✓ %s reading sent successfully\n", sensorType.c_str());
+  if (httpResponseCode >= 200 && httpResponseCode < 300) {
+    Serial.printf("✓ %s reading sent successfully (HTTP %d)\n", sensorType.c_str(), httpResponseCode);
   } else {
     Serial.printf("✗ Failed to send %s reading: HTTP %d\n", sensorType.c_str(), httpResponseCode);
   }

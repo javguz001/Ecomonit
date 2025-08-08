@@ -1,0 +1,5 @@
+# Wokwi Library List
+# Libraries needed for ESP32 Environmental Sensor
+
+ArduinoJson
+DHT sensor library

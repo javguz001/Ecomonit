@@ -1,0 +1,66 @@
+
+sketch.ino
+diagram.json
+libraries.txt
+Library Manager
+
+3738353629303132333427282425262223161718192021141511121389106734512
+// WiFi credentials - Update these for your network
+const char* ssid = "Wokwi-GUEST";  // Default Wokwi WiFi
+const char* password = "";         // No password for Wokwi-GUEST
+
+// Server configuration - Update with your Replit app URL
+const char* serverURL = "https://d5b88f0c-f3dc-44ae-b844-0e00c8d6dd02-00-1ujr18hhspdxt.picard.replit.dev/";
+const char* apiEndpoint = "/api/readings";
+
+// Sensor configuration
+#define DHT_PIN 2
+
+Simulation
+DHT22
+AOUT DOUT GND VCC
+PWR LED D0 LED
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1156
+load:0x40078000,len:11456
+ho 0 tail 12 room 4
+load:0x40080400,len:2972
+entry 0x400805dc
+Starting ESP32 Environmental Sensor...
+Connecting to WiFi: Wokwi-GUEST
+..
+WiFi connected!
+IP address: 10.10.0.2
+Registering device with server...
+Registered temperature sensor: HTTP 301
+Registered humidity sensor: HTTP 301
+Registered air_quality sensor: HTTP 301
+Device registration complete
+ESP32 Environmental Sensor Ready
+--- Reading Sensors ---
+Failed to read from DHT sensor!
+✗ Failed to send temperature reading: HTTP 301
+✗ Failed to send humidity reading: HTTP 301
+✗ Failed to send air_quality reading: HTTP 301
+Temperature: 18.10°C
+Humidity: 50.60%
+Air Quality: 442.00 AQI
+Readings sent to server
+--- Reading Sensors ---
+Failed to read from DHT sensor!
+✗ Failed to send temperature reading: HTTP 301
+✗ Failed to send humidity reading: HTTP 301
+✗ Failed to send air_quality reading: HTTP 301
+Temperature: 20.40°C
+Humidity: 46.10%
+Air Quality: 442.00 AQI
+Readings sent to server
+--- Reading Sensors ---
+Failed to read from DHT sensor!
+✗ Failed to send temperature reading: HTTP 301
+✗ Failed to send humidity reading: HTTP 301
