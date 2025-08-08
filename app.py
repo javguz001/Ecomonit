@@ -41,8 +41,8 @@ with app.app_context():
     
     db.create_all()
     
-    # Start sensor simulation
-    start_sensor_simulation(scheduler, app)
+    # Sensor simulation disabled - using real Arduino devices only
+    # start_sensor_simulation(scheduler, app)
     
     if not scheduler.running:
         scheduler.start()

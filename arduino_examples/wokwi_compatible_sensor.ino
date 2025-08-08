@@ -195,10 +195,8 @@ void sendSensorReading(String sensorType, float value, String unit) {
   http.begin(String(serverURL) + apiEndpoint);
   http.addHeader("Content-Type", "application/json");
   
-  // Create device ID by concatenating deviceID + "_" + sensor type in uppercase
-  String upperSensorType = sensorType;
-  upperSensorType.toUpperCase();
-  String fullDeviceID = String(deviceID) + "_" + upperSensorType;
+  // Create device ID by concatenating deviceID + "_" + sensor type (lowercase to match registration)
+  String fullDeviceID = String(deviceID) + "_" + sensorType;
   
   // Create JSON payload
   StaticJsonDocument<200> doc;
